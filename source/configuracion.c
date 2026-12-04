@@ -78,10 +78,10 @@ int setParameters(char *argv[], int argc)
                 clockFreq = 1;
                 break;
             case 4:
-                ticks_per_clock = 1;
+                ticks_per_clock = 3;
                 break;
             case 5:
-                duration = 100;
+                duration = 21;
                 break;
             }
         }

@@ -9,9 +9,10 @@ PCB_t *create_processQueue(void)
 {
     PCB_t *node = malloc(sizeof(PCB_t));
     node->prev = node;
-    node->pid = 1;
-    node->lifetime = 56;
+    node->pid = pid;
+    node->lifetime = rand() % 1024;
     node->next = NULL;
+    pid++;
     return node;
 }
 

@@ -2,6 +2,7 @@
 #define COLA_PROCESOS_H
 
 #include "estructuras.h"
+#include "configuracion.h"
 
 PCB_t *create_processQueue(void);
 void print_queue(PCB_t *node);

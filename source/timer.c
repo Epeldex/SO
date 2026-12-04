@@ -1,54 +1,51 @@
 #include "timer.h"
 
 #include "configuracion.h"
+#include <stdio.h>
 
-int spawnTimer(pthread_t *timer_thread, thread_args_t *args)
+int spawnTimer(pthread_t *timer_thread, clock_timer_args_t *args)
 {
     return pthread_create(timer_thread, NULL, (void *)timer_function, args);
 }
 
-int timer_function(thread_args_t *args)
+int timer_function(clock_timer_args_t *args)
 {
-    int clock = 0;
+    int last_clock = 0;
+    int tick = 0;
     while (1)
     {
-        pthread_mutex_lock(args->timer_mutex->mutex);
-        clock++;
-        if (args->pgen_mutex->flag == 0)
+        pthread_mutex_lock(args->mutex);
+        while (!args->clock_finished && args->clock == last_clock)
         {
-            pthread_mutex_lock(args->pgen_mutex->mutex);
-            args->pgen_mutex->flag = 1;
-        }
-        else if (args->scheduler_mutex->flag == 0)
-        {
-            pthread_mutex_lock(args->scheduler_mutex->mutex);
-            args->scheduler_mutex->flag = 1;
-        }
-        else if (args->dispatcher_mutex->flag == 0)
-        {
-            pthread_mutex_lock(args->dispatcher_mutex->mutex);
-            args->dispatcher_mutex->flag = 1;
+            pthread_cond_wait(args->condition, args->mutex);
         }
 
-        if (clock % ticks_per_clock == 0)
+        while (last_clock < args->clock)
         {
-            if (args->pgen_mutex->flag == 1)
+            last_clock++;
+            if (last_clock % ticks_per_clock == 0)
             {
-                pthread_mutex_unlock(args->pgen_mutex->mutex);
-                args->pgen_mutex->flag = 0;
-            }
-            else if (args->scheduler_mutex->flag == 1)
-            {
-                pthread_mutex_unlock(args->scheduler_mutex->mutex);
-                args->scheduler_mutex->flag = 0;
-            }
-            else if (args->dispatcher_mutex->flag == 1)
-            {
-                pthread_mutex_unlock(args->dispatcher_mutex->mutex);
-                args->dispatcher_mutex->flag = 0;
+                pthread_mutex_lock(simulation_state->mutex);
+                simulation_state->ticks++;
+                tick = simulation_state->ticks;
+                printf("------------------------------------\n");
+                printf("Tick %d \n", tick);
+                pthread_cond_broadcast(simulation_state->condition);
+                pthread_mutex_unlock(simulation_state->mutex);
             }
         }
-        pthread_mutex_unlock(args->timer_mutex->mutex);
+
+        int finished = args->clock_finished;
+        pthread_mutex_unlock(args->mutex);
+
+        if (finished)
+        {
+            pthread_mutex_lock(simulation_state->mutex);
+            simulation_state->running = 0;
+            pthread_cond_broadcast(simulation_state->condition);
+            pthread_mutex_unlock(simulation_state->mutex);
+            break;
+        }
     }
     return 0;
 }

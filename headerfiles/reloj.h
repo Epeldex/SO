@@ -3,7 +3,9 @@
 
 #include "estructuras.h"
 
-int clock_function(mutex_block_t *clock_mutex);
-int spawnClock(pthread_t *clock_thread, mutex_block_t *clock_mutex);
+
+
+int clock_function(clock_timer_args_t *clock_mutex);
+int spawnClock(pthread_t *clock_thread, clock_timer_args_t *clock_mutex);
 
 #endif

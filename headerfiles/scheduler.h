@@ -3,7 +3,7 @@
 
 #include "estructuras.h"
 
-int spawnScheduler(pthread_t *scheduler_thread, scheduler_args_t *args);
-int scheduler_function(scheduler_args_t *args);
+int spawnScheduler(pthread_t *scheduler_thread);
+int scheduler_function();
 
 #endif

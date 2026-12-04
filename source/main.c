@@ -14,7 +14,11 @@ int main(int argc, char *argv[])
 
     setParameters(argv, argc);
     printMachineParameters();
+
+    pid = 1;
     PCB_t *processQueue = create_processQueue();
+
+    simulation_state = malloc(sizeof(simulation_state_t));
 
     if (pthread_create(&machine_creation_thread, NULL, (void *)spawnMachine, &processQueue) != 0)
     {
@@ -23,7 +27,8 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    free_processQueue(processQueue);
     pthread_join(machine_creation_thread, NULL);
+    free_processQueue(processQueue);
+
     return 0;
 }
